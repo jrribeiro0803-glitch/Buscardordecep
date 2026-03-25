@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+
+<title>Checkout</title>
+
+<style>
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+}
+
+/* BANNER */
+.header img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* ESPAÇO */
+.spacer {
+    height: 20px;
+}
+
+/* CONTAINER */
+.container {
+    max-width: 480px;
+    margin: auto;
+    padding: 0 16px 20px;
+}
+
+/* CARD */
+.card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+}
+
+/* DESTAQUE CEP */
+#cepCard {
+    border: 2px solid #e60014;
+}
+
+/* TÍTULO */
+.titulo {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+/* SUB */
+.sub {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 14px;
+}
+
+/* CEP BOX */
+.cep-box {
+    display: flex;
+    gap: 10px;
+}
+
+/* INPUT */
+.cep-box input {
+    flex: 1;
+    height: 52px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: 16px;
+}
+
+/* BOTÃO CEP */
+.cep-box button {
+    width: 120px;
+    height: 52px;
+    background: #e60014;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* GRID */
+.row {
+    display: flex;
+    gap: 10px;
+}
+
+.row > input {
+    flex: 1;
+}
+
+/* INPUT GERAL */
+.input {
+    width: 100%;
+    height: 52px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: 16px;
+    margin-bottom: 14px;
+}
+
+/* BOTÃO FINALIZAR */
+.btn-finalizar {
+    width: 100%;
+    height: 54px;
+    background: #e60014;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.2s;
+}
+
+.btn-finalizar:hover {
+    opacity: 0.9;
+}
+
+/* FRETE */
+.frete-banner {
+    background: #fff0f2;
+    color: #e60014;
+    font-weight: 700;
+    text-align: center;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+/* ENDEREÇO */
+.endereco {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* SEGURANÇA */
+.seguro {
+    text-align: center;
+    font-size: 12px;
+    color: #777;
+    margin-top: 10px;
+}
+
+/* ESCONDER */
+.hidden {
+    display: none;
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+    .cep-box {
+        flex-direction: column;
+    }
+
+    .cep-box button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- IMAGEM -->
+<div class="header">
+    <img src="modelo celular cep 1.PNG" alt="Banner">
+</div>
+
+<div class="spacer"></div>
+
+<div class="container">
+
+    <!-- CEP -->
+    <div id="cepCard" class="card">
+
+        <div class="titulo">
+            📍 Informe seu CEP
+        </div>
+
+        <div class="sub">
+            Verifique entrega rápida e disponibilidade na sua região
+        </div>
+
+        <div class="cep-box">
+            <input type="text" id="cep" placeholder="00000-000">
+            <button onclick="buscarCEP()">Buscar</button>
+        </div>
+
+    </div>
+
+    <!-- ENDEREÇO -->
+    <div id="enderecoCard" class="card hidden">
+        <div id="enderecoTexto" class="endereco"></div>
+        <div class="frete-banner">🚚 FRETE GRÁTIS HOJE</div>
+    </div>
+
+    <!-- FORM -->
+    <div id="formCard" class="card hidden">
+
+        <input type="text" id="rua" class="input" readonly placeholder="Rua">
+
+        <div class="row">
+            <input type="text" class="input" placeholder="Número">
+            <input type="text" id="uf" class="input" readonly placeholder="UF">
+        </div>
+
+        <input type="text" id="bairro" class="input" readonly placeholder="Bairro">
+        <input type="text" id="cidade" class="input" readonly placeholder="Cidade">
+
+        <input type="text" class="input" placeholder="Complemento">
+        <input type="text" class="input" placeholder="Nome completo">
+        <input type="text" class="input" placeholder="Telefone">
+
+        <button class="btn-finalizar">Finalizar compra</button>
+
+        <div class="seguro">
+            🔒 Ambiente seguro e protegido
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function buscarCEP() {
+    let cep = document.getElementById("cep").value.replace(/\D/g, '');
+
+    if (cep.length !== 8) {
+        alert("CEP inválido");
+        return;
+    }
+
+    fetch(`https://viacep.com.br/ws/${cep}/json/`)
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.erro) {
+            alert("CEP não encontrado");
+            return;
+        }
+
+        document.getElementById("cepCard").style.display = "none";
+
+        document.getElementById("rua").value = data.logradouro;
+        document.getElementById("bairro").value = data.bairro;
+        document.getElementById("cidade").value = data.localidade;
+        document.getElementById("uf").value = data.uf;
+
+        document.getElementById("enderecoCard").classList.remove("hidden");
+        document.getElementById("enderecoTexto").innerHTML = `
+            <strong>${data.logradouro}</strong><br>
+            ${data.bairro} - ${data.localidade}/${data.uf}
+        `;
+
+        document.getElementById("formCard").classList.remove("hidden");
+    });
+}
+</script>
+
+</body>
+</html>
